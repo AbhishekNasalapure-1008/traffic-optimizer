@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart City Traffic Optimization System</title>
+    <meta name="description" content="Real-Time Traffic Optimization powered by AMD Radeon Parallel Compute." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════ -->
+    <header class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-particles">
+            <span class="particle"></span><span class="particle"></span>
+            <span class="particle"></span><span class="particle"></span>
+            <span class="particle"></span><span class="particle"></span>
+        </div>
+        <div class="hero-content">
+            <div class="badge">
+                <span class="badge-dot"></span>AMD Radeon Parallel Compute
+            </div>
+            <h1>Smart City Traffic<br><span class="title-accent">Optimization System</span></h1>
+            <p class="hero-sub">Powered by AMD Radeon Parallel Compute &nbsp;·&nbsp; GPU-Accelerated AI Predictions</p>
+            <div class="hero-stats-row">
+                <div class="hero-stat">
+                    <span class="hero-stat-value">5,000+</span>
+                    <span class="hero-stat-label">Scenarios / Cycle</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value" id="hero-speedup">—×</span>
+                    <span class="hero-stat-label">GPU Speedup</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value" id="hero-vehicles">—</span>
+                    <span class="hero-stat-label">Live Vehicles</span>
+                </div>
+            </div>
+            <div class="status-bar">
+                <span class="dot pulse"></span>
+                <span id="api-status-text">Connecting to API…</span>
+                <span class="refresh-badge" id="refresh-badge" hidden>
+                    <span class="refresh-dot"></span>Auto-refreshing
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 1 — TRAFFIC CONTROLS
+     ══════════════════════════════════════════════════ -->
+        <section class="section" id="section-controls">
+            <div class="section-header">
+                <span class="section-icon">🚦</span>
+                <div>
+                    <h2 class="section-title">Traffic Controls</h2>
+                    <p class="section-sub">Select a traffic scenario — data refreshes automatically every 5 seconds</p>
+                </div>
+                <div class="auto-refresh-toggle">
+                    <label class="toggle-label" for="toggle-autorefresh">Auto-Refresh</label>
+                    <button class="toggle-btn active" id="toggle-autorefresh" onclick="toggleAutoRefresh()"
+                        title="Toggle auto-refresh">
+                        <span class="toggle-track">
+                            <span class="toggle-thumb"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scenario buttons replace dropdown -->
+            <div class="scenario-row">
+                <button class="scenario-btn active" id="scenario-normal" onclick="setScenario('normal')">
+                    <span class="scenario-icon">🟢</span>
+                    <span class="scenario-label">Normal Traffic</span>
+                    <span class="scenario-hint">50–140 vehicles/road</span>
+                </button>
+                <button class="scenario-btn" id="scenario-rush" onclick="setScenario('rush')">
+                    <span class="scenario-icon">🟡</span>
+                    <span class="scenario-label">Rush Hour</span>
+                    <span class="scenario-hint">120–260 vehicles/road</span>
+                </button>
+                <button class="scenario-btn" id="scenario-emergency" onclick="setScenario('emergency')">
+                    <span class="scenario-icon">🔴</span>
+                    <span class="scenario-label">Emergency Mode</span>
+                    <span class="scenario-hint">250–400 on surge road</span>
+                </button>
+            </div>
+
+            <div class="controls-action-row">
+                <button class="btn btn-primary" id="btn-generate" onclick="generateTraffic()">
+                    <span class="btn-icon">⚡</span> Generate Traffic Now
+                </button>
+                <div class="mode-tag" id="mode-tag" hidden>
+                    Active scenario: <strong id="mode-tag-label">—</strong>
+                    &nbsp;·&nbsp; Next refresh in <strong id="refresh-countdown">5</strong>s
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 2 — MANUAL SENSOR INPUT
+     ══════════════════════════════════════════════════ -->
+        <section class="section section-manual" id="section-manual">
+            <div class="section-header">
+                <span class="section-icon">📡</span>
+                <div>
+                    <h2 class="section-title">Manual Sensor Input</h2>
+                    <p class="section-sub">Enter vehicle counts from AMD controller sensors — then run Optimize,
+                        Predict, or Benchmark</p>
+                </div>
+                <div class="manual-source-tag">
+                    <span class="manual-source-dot"></span>AMD Controller Feed
+                </div>
+            </div>
+
+            <!-- Input grid -->
+            <div class="manual-input-grid">
+                <div class="manual-input-card">
+                    <label class="manual-input-label" for="input-roadA">
+                        <span class="manual-road-dot dot-a"></span> Road A
+                        <span class="manual-input-hint">0 – 500</span>
+                    </label>
+                    <div class="manual-input-wrap">
+                        <input class="manual-input" id="input-roadA" type="number" min="0" max="500" step="1"
+                            placeholder="e.g. 120" oninput="syncSlider('A')" />
+                        <span class="manual-input-unit">vehicles</span>
+                    </div>
+                    <input class="manual-slider" id="slider-roadA" type="range" min="0" max="500" step="1" value="0"
+                        oninput="syncInput('A')" />
+                </div>
+
+                <div class="manual-input-card">
+                    <label class="manual-input-label" for="input-roadB">
+                        <span class="manual-road-dot dot-b"></span> Road B
+                        <span class="manual-input-hint">0 – 500</span>
+                    </label>
+                    <div class="manual-input-wrap">
+                        <input class="manual-input" id="input-roadB" type="number" min="0" max="500" step="1"
+                            placeholder="e.g. 80" oninput="syncSlider('B')" />
+                        <span class="manual-input-unit">vehicles</span>
+                    </div>
+                    <input class="manual-slider" id="slider-roadB" type="range" min="0" max="500" step="1" value="0"
+                        oninput="syncInput('B')" />
+                </div>
+
+                <div class="manual-input-card">
+                    <label class="manual-input-label" for="input-roadC">
+                        <span class="manual-road-dot dot-c"></span> Road C
+                        <span class="manual-input-hint">0 – 500</span>
+                    </label>
+                    <div class="manual-input-wrap">
+                        <input class="manual-input" id="input-roadC" type="number" min="0" max="500" step="1"
+                            placeholder="e.g. 200" oninput="syncSlider('C')" />
+                        <span class="manual-input-unit">vehicles</span>
+                    </div>
+                    <input class="manual-slider" id="slider-roadC" type="range" min="0" max="500" step="1" value="0"
+                        oninput="syncInput('C')" />
+                </div>
+
+                <div class="manual-input-card">
+                    <label class="manual-input-label" for="input-roadD">
+                        <span class="manual-road-dot dot-d"></span> Road D
+                        <span class="manual-input-hint">0 – 500</span>
+                    </label>
+                    <div class="manual-input-wrap">
+                        <input class="manual-input" id="input-roadD" type="number" min="0" max="500" step="1"
+                            placeholder="e.g. 60" oninput="syncSlider('D')" />
+                        <span class="manual-input-unit">vehicles</span>
+                    </div>
+                    <input class="manual-slider" id="slider-roadD" type="range" min="0" max="500" step="1" value="0"
+                        oninput="syncInput('D')" />
+                </div>
+            </div>
+
+            <!-- Quick presets -->
+            <div class="preset-row">
+                <span class="preset-label">Quick presets:</span>
+                <button class="preset-btn" onclick="applyPreset(120,80,200,60)">Demo 1</button>
+                <button class="preset-btn" onclick="applyPreset(250,180,220,150)">Rush Hour</button>
+                <button class="preset-btn" onclick="applyPreset(380,40,55,30)">Emergency A</button>
+                <button class="preset-btn" onclick="applyPreset(50,350,70,45)">Emergency B</button>
+                <button class="preset-btn preset-clear" onclick="applyPreset(0,0,0,0)">Clear</button>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="manual-actions">
+                <button class="btn btn-sensor" id="btn-load-manual" onclick="loadManualData()">
+                    <span class="btn-icon">📥</span> Load into System
+                </button>
+                <button class="btn btn-sensor-run" id="btn-run-all" onclick="runAll()">
+                    <span class="btn-icon">🚀</span> Run Full Pipeline
+                </button>
+                <span class="manual-note" id="manual-note" hidden>
+                    ✅ Data loaded — now click Optimize, Predict, or Benchmark below.
+                </span>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 3 — LIVE TRAFFIC DATA
+     ══════════════════════════════════════════════════ -->
+        <section class="section" id="section-traffic">
+            <div class="section-header">
+                <span class="section-icon">🚗</span>
+                <div>
+                    <h2 class="section-title">Live Traffic Data</h2>
+                    <p class="section-sub">Current vehicle counts per road at the intersection</p>
+                </div>
+                <div class="live-badge" id="live-badge" hidden>
+                    <span class="dot online"></span> LIVE
+                </div>
+            </div>
+
+            <div class="road-cards" id="traffic-cards">
+                <div class="road-card" id="card-roadA">
+                    <div class="road-label">Road A</div>
+                    <div class="road-value" id="val-roadA">—</div>
+                    <div class="road-unit">vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar" id="bar-roadA"></div>
+                    </div>
+                    <div class="road-badge" id="badge-roadA"></div>
+                    <div class="road-trend" id="trend-roadA"></div>
+                </div>
+                <div class="road-card" id="card-roadB">
+                    <div class="road-label">Road B</div>
+                    <div class="road-value" id="val-roadB">—</div>
+                    <div class="road-unit">vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar" id="bar-roadB"></div>
+                    </div>
+                    <div class="road-badge" id="badge-roadB"></div>
+                    <div class="road-trend" id="trend-roadB"></div>
+                </div>
+                <div class="road-card" id="card-roadC">
+                    <div class="road-label">Road C</div>
+                    <div class="road-value" id="val-roadC">—</div>
+                    <div class="road-unit">vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar" id="bar-roadC"></div>
+                    </div>
+                    <div class="road-badge" id="badge-roadC"></div>
+                    <div class="road-trend" id="trend-roadC"></div>
+                </div>
+                <div class="road-card" id="card-roadD">
+                    <div class="road-label">Road D</div>
+                    <div class="road-value" id="val-roadD">—</div>
+                    <div class="road-unit">vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar" id="bar-roadD"></div>
+                    </div>
+                    <div class="road-badge" id="badge-roadD"></div>
+                    <div class="road-trend" id="trend-roadD"></div>
+                </div>
+            </div>
+
+            <div class="timestamp-row" id="traffic-timestamp" hidden>
+                Last updated: <span id="traffic-ts">—</span>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 3 — GPU HIGHLIGHT
+     ══════════════════════════════════════════════════ -->
+        <section class="section section-gpu" id="section-gpu">
+            <div class="section-header">
+                <span class="section-icon">⚡</span>
+                <div>
+                    <h2 class="section-title">AMD Radeon Parallel Compute</h2>
+                    <p class="section-sub">Harnessing GPU parallelism to solve real-world infrastructure challenges</p>
+                </div>
+                <div class="gpu-speedup-badge" id="gpu-speedup-badge" hidden>
+                    GPU Acceleration Active 🚀
+                </div>
+            </div>
+
+            <div class="gpu-features">
+                <div class="gpu-feature-card">
+                    <div class="gpu-feature-icon">🔀</div>
+                    <div class="gpu-feature-title">Parallel Simulations Running</div>
+                    <div class="gpu-feature-desc">Thousands of intersection scenarios evaluated simultaneously on GPU
+                        threads — work that would take a CPU hundreds of milliseconds completes in under 5 ms.</div>
+                    <div class="gpu-feature-check">✔ Active</div>
+                </div>
+                <div class="gpu-feature-card">
+                    <div class="gpu-feature-icon">🚀</div>
+                    <div class="gpu-feature-title">GPU Acceleration Enabled</div>
+                    <div class="gpu-feature-desc">AMD Radeon ROCm / HIP vectorised compute replaces serial loops.
+                        NumPy-accelerated matrix ops simulate signal plans across all roads in a single pass.</div>
+                    <div class="gpu-feature-check">✔ Active</div>
+                </div>
+                <div class="gpu-feature-card">
+                    <div class="gpu-feature-icon">🧪</div>
+                    <div class="gpu-feature-title">5,000+ Scenarios Tested</div>
+                    <div class="gpu-feature-desc">Every optimization cycle evaluates over 5,000 timing combinations to
+                        find the global minimum waiting time — delivering real-time optimal signal plans.</div>
+                    <div class="gpu-feature-check">✔ Active</div>
+                </div>
+            </div>
+
+            <div class="gpu-stats-bar">
+                <div class="gpu-stat">
+                    <span class="gpu-stat-icon">⚙️</span>
+                    <span class="gpu-stat-label">Parallel Threads</span>
+                    <span class="gpu-stat-val">5,000</span>
+                </div>
+                <div class="gpu-stat">
+                    <span class="gpu-stat-icon">⏱️</span>
+                    <span class="gpu-stat-label">Typical GPU Latency</span>
+                    <span class="gpu-stat-val">&lt; 5 ms</span>
+                </div>
+                <div class="gpu-stat">
+                    <span class="gpu-stat-icon">📊</span>
+                    <span class="gpu-stat-label">Model</span>
+                    <span class="gpu-stat-val">Random Forest + ROCm</span>
+                </div>
+                <div class="gpu-stat">
+                    <span class="gpu-stat-icon">🏆</span>
+                    <span class="gpu-stat-label">Last Speedup</span>
+                    <span class="gpu-stat-val" id="gpu-last-speedup">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 4 — SIGNAL TIMING OUTPUT
+     ══════════════════════════════════════════════════ -->
+        <section class="section" id="section-timing">
+            <div class="section-header">
+                <span class="section-icon">🤖</span>
+                <div>
+                    <h2 class="section-title">Optimal Signal Timing</h2>
+                    <p class="section-sub">GPU-optimised green-light durations for minimum wait time</p>
+                </div>
+            </div>
+
+            <div class="timing-grid" id="timing-grid">
+                <div class="timing-row">
+                    <span class="timing-road">Road A</span>
+                    <div class="timing-bar-wrap">
+                        <div class="timing-bar" id="tbar-A"></div>
+                    </div>
+                    <span class="timing-value" id="tval-A">— sec</span>
+                </div>
+                <div class="timing-row">
+                    <span class="timing-road">Road B</span>
+                    <div class="timing-bar-wrap">
+                        <div class="timing-bar" id="tbar-B"></div>
+                    </div>
+                    <span class="timing-value" id="tval-B">— sec</span>
+                </div>
+                <div class="timing-row">
+                    <span class="timing-road">Road C</span>
+                    <div class="timing-bar-wrap">
+                        <div class="timing-bar" id="tbar-C"></div>
+                    </div>
+                    <span class="timing-value" id="tval-C">— sec</span>
+                </div>
+                <div class="timing-row">
+                    <span class="timing-road">Road D</span>
+                    <div class="timing-bar-wrap">
+                        <div class="timing-bar" id="tbar-D"></div>
+                    </div>
+                    <span class="timing-value" id="tval-D">— sec</span>
+                </div>
+            </div>
+
+            <div class="opt-meta" id="opt-meta" hidden>
+                <span>Cycle time: <strong id="cycle-time">—</strong>s</span>
+                <span>Min wait: <strong id="min-wait">—</strong></span>
+                <span>Combinations: <strong id="combinations">5,000</strong></span>
+            </div>
+
+            <button class="btn btn-success" id="btn-optimize" onclick="optimizeTraffic()">
+                <span class="btn-icon">🔧</span> Optimize Traffic
+            </button>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 5 — BENCHMARK
+     ══════════════════════════════════════════════════ -->
+        <section class="section" id="section-benchmark">
+            <div class="section-header">
+                <span class="section-icon">⚙️</span>
+                <div>
+                    <h2 class="section-title">Benchmark Results</h2>
+                    <p class="section-sub">CPU sequential vs AMD Radeon GPU-parallel performance</p>
+                </div>
+            </div>
+
+            <div class="bench-cards">
+                <div class="bench-card bench-cpu">
+                    <div class="bench-icon">🖥️</div>
+                    <div class="bench-label">CPU Time</div>
+                    <div class="bench-value" id="bm-cpu">—</div>
+                    <div class="bench-unit">seconds</div>
+                    <div class="bench-sub">Sequential loop</div>
+                </div>
+                <div class="bench-card bench-gpu">
+                    <div class="bench-icon">⚡</div>
+                    <div class="bench-label">GPU Time</div>
+                    <div class="bench-value" id="bm-gpu">—</div>
+                    <div class="bench-unit">seconds</div>
+                    <div class="bench-sub">NumPy vectorised</div>
+                </div>
+                <div class="bench-card bench-speedup">
+                    <div class="bench-icon">🚀</div>
+                    <div class="bench-label">Speedup Factor</div>
+                    <div class="bench-value" id="bm-speedup">—</div>
+                    <div class="bench-unit">× faster</div>
+                    <div class="bench-sub">AMD Radeon advantage</div>
+                </div>
+            </div>
+
+            <!-- GPU Acceleration Active banner (shown when speedup > 1) -->
+            <div class="speedup-banner" id="speedup-banner" hidden>
+                <span class="speedup-banner-icon">🚀</span>
+                <span id="speedup-banner-text">GPU Acceleration Active</span>
+            </div>
+
+            <div class="bench-note" id="bench-note" hidden>
+                <span id="bench-note-text"></span>
+            </div>
+
+            <button class="btn btn-warning" id="btn-benchmark" onclick="runBenchmark()">
+                <span class="btn-icon">📊</span> Run Benchmark
+            </button>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════
+         SECTION 6 — AI TRAFFIC PREDICTION
+     ══════════════════════════════════════════════════ -->
+        <section class="section" id="section-prediction">
+            <div class="section-header">
+                <span class="section-icon">🧠</span>
+                <div>
+                    <h2 class="section-title">AI Traffic Prediction</h2>
+                    <p class="section-sub">Random Forest model predicts vehicle counts 5 minutes ahead</p>
+                </div>
+            </div>
+
+            <!-- Predict button -->
+            <div class="controls-row" style="margin-bottom: 1.5rem;">
+                <button class="btn btn-predict" id="btn-predict" onclick="predictTraffic()">
+                    <span class="btn-icon">🔮</span> Predict Traffic
+                </button>
+            </div>
+
+            <!-- Prediction result cards -->
+            <div class="road-cards" id="prediction-cards">
+                <div class="road-card predict-card" id="pred-card-A">
+                    <div class="road-label">Road A</div>
+                    <div class="road-value" id="pred-val-A">—</div>
+                    <div class="road-unit">predicted vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar pred-bar" id="pred-bar-A"></div>
+                    </div>
+                    <div class="road-badge pred-badge" id="pred-badge-A"></div>
+                </div>
+                <div class="road-card predict-card" id="pred-card-B">
+                    <div class="road-label">Road B</div>
+                    <div class="road-value" id="pred-val-B">—</div>
+                    <div class="road-unit">predicted vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar pred-bar" id="pred-bar-B"></div>
+                    </div>
+                    <div class="road-badge pred-badge" id="pred-badge-B"></div>
+                </div>
+                <div class="road-card predict-card" id="pred-card-C">
+                    <div class="road-label">Road C</div>
+                    <div class="road-value" id="pred-val-C">—</div>
+                    <div class="road-unit">predicted vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar pred-bar" id="pred-bar-C"></div>
+                    </div>
+                    <div class="road-badge pred-badge" id="pred-badge-C"></div>
+                </div>
+                <div class="road-card predict-card" id="pred-card-D">
+                    <div class="road-label">Road D</div>
+                    <div class="road-value" id="pred-val-D">—</div>
+                    <div class="road-unit">predicted vehicles</div>
+                    <div class="road-bar-wrap">
+                        <div class="road-bar pred-bar" id="pred-bar-D"></div>
+                    </div>
+                    <div class="road-badge pred-badge" id="pred-badge-D"></div>
+                </div>
+            </div>
+
+            <!-- Chart — Current vs Predicted -->
+            <div class="chart-wrap" id="chart-wrap" hidden>
+                <div class="chart-title">Current Traffic vs Predicted Traffic</div>
+                <div class="chart-container">
+                    <canvas id="predictionChart"></canvas>
+                </div>
+                <div class="chart-legend">
+                    <span class="legend-dot" style="background: linear-gradient(135deg,#4DA8DA,#1976D2);"></span>
+                    <span class="legend-label">Current</span>
+                    <span class="legend-dot" style="background: linear-gradient(135deg,#9C27B0,#E040FB);"></span>
+                    <span class="legend-label">Predicted</span>
+                </div>
+            </div>
+
+            <div class="predict-horizon" id="predict-horizon" hidden>
+                ⏱️ Prediction horizon: <strong>5 minutes ahead</strong> &nbsp;·&nbsp;
+                Model: <strong>Random Forest Regressor</strong>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ══════════════════════════════════════════════════
+       ALERT TOAST
+  ══════════════════════════════════════════════════ -->
+    <div id="toast" class="toast" hidden></div>
+
+    <!-- ══════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════ -->
+    <footer class="footer">
+        Powered by <strong>AMD Radeon ROCm</strong> &nbsp;·&nbsp;
+        FastAPI Backend &nbsp;·&nbsp;
+        Built for AMD Hackathon 2026
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
